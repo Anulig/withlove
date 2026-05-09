@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Звёздное небо</title>
+    
+    <!-- Шрифты: рукописный + элегантный -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ===== СБРОС И БАЗОВЫЕ СТИЛИ ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Cormorant Garamond', serif;
+            background: #0c0f1e;
+            color: #f5eedc;
+            cursor: default;
+        }
+
+        /* ===== НАЧАЛЬНАЯ ЗАСТАВКА ===== */
+        #splashScreen {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: #0c0f1e;
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 1;
+            transition: opacity 2s ease;
+        }
+
+        #splashText {
+            font-family: 'Marck Script', cursive;
+            font-size: 2.8em;
+            color: #f5eedc;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            text-shadow: 0 2px 15px rgba(220, 200, 150, 0.5);
+            animation: fadeInUp 3s ease forwards;
+            padding: 0 20px;
+        }
+
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== ОСНОВНОЙ КОНТЕЙНЕР ===== */
+        #skyContainer {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            /* Тёплое ночное небо — индиго с оттенком */
+            background: linear-gradient(180deg, 
+                #1a1c3b 0%, 
+                #1e2348 15%,
+                #1b2240 30%, 
+                #181e3a 50%, 
+                #141b33 70%, 
+                #101629 85%,
+                #0d1222 100%);
+        }
+
+        /* Лёгкая текстура "бумаги" поверх неба */
+        #skyContainer::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Фоновые звёзды */
+        #backgroundStars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+        }
+
+        .bg-star {
+            position: absolute;
+            background-color: #faf3e0;
+            border-radius: 50%;
+            opacity: 0.9;
+            box-shadow: 0 0 4px rgba(250, 243, 224, 0.6);
+        }
+
+        /* Основные звёзды с пожеланиями */
+        .star {
+            position: absolute;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.5s ease, box-shadow 0.5s ease;
+            z-index: 10;
+            animation: gentlePulse 3s infinite ease-in-out;
+        }
+
+        /* Звезда в виде "нарисованной" — неровные лучики через box-shadow */
+        .star {
+            background-color: #faf3e0;
+            box-shadow: 
+                0 0 6px rgba(250, 243, 224, 0.9),
+                0 0 12px rgba(250, 243, 224, 0.6),
+                0 0 20px rgba(250, 220, 150, 0.4),
+                3px 0 2px rgba(250, 243, 224, 0.5),
+                -3px 0 2px rgba(250, 243, 224, 0.5),
+                0 3px 2px rgba(250, 243, 224, 0.5),
+                0 -3px 2px rgba(250, 243, 224, 0.5),
+                2px 2px 2px rgba(250, 243, 224, 0.3),
+                -2px -2px 2px rgba(250, 243, 224, 0.3),
+                2px -2px 2px rgba(250, 243, 224, 0.3),
+                -2px 2px 2px rgba(250, 243, 224, 0.3);
+        }
+
+        @keyframes gentlePulse {
+            0%, 100% { opacity: 0.75; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.08); }
+        }
+
+        .star:hover {
+            transform: scale(1.5) !important;
+            box-shadow: 
+                0 0 10px rgba(250, 243, 224, 1),
+                0 0 25px rgba(250, 220, 150, 0.8),
+                0 0 45px rgba(250, 200, 120, 0.5),
+                5px 0 3px rgba(250, 243, 224, 0.6),
+                -5px 0 3px rgba(250, 243, 224, 0.6),
+                0 5px 3px rgba(250, 243, 224, 0.6),
+                0 -5px 3px rgba(250, 243, 224, 0.6),
+                3px 3px 3px rgba(250, 243, 224, 0.4),
+                -3px -3px 3px rgba(250, 243, 224, 0.4),
+                3px -3px 3px rgba(250, 243, 224, 0.4),
+                -3px 3px 3px rgba(250, 243, 224, 0.4);
+            animation-play-state: paused;
+            cursor: pointer;
+        }
+
+        /* Золотистый акцент */
+        .star.accent-warm {
+            background-color: #ffe9a7;
+            box-shadow: 
+                0 0 6px rgba(255, 233, 167, 0.9),
+                0 0 12px rgba(255, 220, 130, 0.6),
+                0 0 20px rgba(255, 200, 100, 0.4),
+                3px 0 2px rgba(255, 233, 167, 0.5),
+                -3px 0 2px rgba(255, 233, 167, 0.5),
+                0 3px 2px rgba(255, 233, 167, 0.5),
+                0 -3px 2px rgba(255, 233, 167, 0.5),
+                2px 2px 2px rgba(255, 200, 100, 0.3),
+                -2px -2px 2px rgba(255, 200, 100, 0.3),
+                2px -2px 2px rgba(255, 200, 100, 0.3),
+                -2px 2px 2px rgba(255, 200, 100, 0.3);
+        }
+
+        /* Луна — нарисованная, с мягкими кратерами */
+        #moon {
+            position: absolute;
+            top: 48%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85px;
+            height: 85px;
+            background: radial-gradient(circle at 35% 30%,
+                #fdf8ec 0%,
+                #f5edcf 15%,
+                #ece0b5 35%,
+                #e3d4a5 55%,
+                #d9c898 75%,
+                #cbb980 100%);
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 10;
+            box-shadow: 
+                0 0 60px rgba(253, 248, 236, 0.7),
+                0 0 100px rgba(253, 248, 236, 0.35),
+                0 0 150px rgba(240, 220, 160, 0.2),
+                /* Кратеры — чуть затемнённые пятна */
+                inset 8px 5px 12px rgba(180, 160, 120, 0.3),
+                inset -12px 8px 15px rgba(160, 140, 100, 0.25),
+                inset 15px -10px 10px rgba(180, 160, 120, 0.2),
+                inset -5px -12px 8px rgba(160, 140, 100, 0.2);
+            transition: all 0.5s ease;
+        }
+
+        #moon:hover {
+            transform: translate(-50%, -50%) scale(1.12);
+            box-shadow: 
+                0 0 80px rgba(253, 248, 236, 0.85),
+                0 0 130px rgba(253, 248, 236, 0.45),
+                0 0 180px rgba(240, 220, 160, 0.3);
+        }
+
+        #moonLabel {
+            position: absolute;
+            top: calc(48% + 60px);
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Caveat', cursive;
+            font-size: 1.1em;
+            color: rgba(250, 243, 224, 0.8);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            white-space: nowrap;
+            z-index: 10;
+            pointer-events: none;
+            text-shadow: 0 1px 8px rgba(220, 200, 150, 0.5);
+        }
+
+        #moon:hover + #moonLabel {
+            opacity: 1;
+        }
+
+        /* ===== ГОРЫ — сглаженные, слоистые ===== */
+        .mountains {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 42%;
+            z-index: 4;
+            opacity: 0;
+            animation: mountainsAppear 3s ease 2s forwards;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .mountain-layer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+        }
+
+        #mountains-back {
+            height: 55%;
+            background-color: #1a2240;
+            opacity: 0.7;
+            border-radius: 50% 60% 0 0 / 40% 30% 0 0;
+        }
+
+        #mountains-mid {
+            height: 70%;
+            background-color: #151d38;
+            opacity: 0.85;
+            border-radius: 55% 45% 0 0 / 35% 25% 0 0;
+        }
+
+        #mountains-front {
+            height: 85%;
+            background: linear-gradient(to top, #101830 0%, #141e35 100%);
+            opacity: 0.95;
+            border-radius: 45% 55% 0 0 / 30% 20% 0 0;
+            box-shadow: 0 -5px 20px rgba(10, 14, 28, 0.5);
+        }
+
+        @keyframes mountainsAppear {
+            to { opacity: 1; }
+        }
+
+        /* Секретный элемент — светлячок */
+        #secretGlow {
+            position: absolute;
+            bottom: 25%;
+            left: 22%;
+            width: 8px;
+            height: 8px;
+            background: radial-gradient(circle, 
+                rgba(255, 250, 220, 0.95) 0%,
+                rgba(255, 220, 140, 0.7) 40%,
+                transparent 70%);
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 8;
+            opacity: 0.5;
+            animation: glowFloat 3.5s infinite alternate ease-in-out;
+            transition: all 0.3s;
+            box-shadow: 0 0 8px rgba(255, 250, 220, 0.7);
+        }
+
+        #secretGlow:hover {
+            opacity: 1;
+            transform: scale(2);
+            box-shadow: 0 0 18px rgba(255, 250, 220, 0.9);
+        }
+
+        @keyframes glowFloat {
+            0% { opacity: 0.4; transform: translateY(0); }
+            100% { opacity: 0.75; transform: translateY(-6px); }
+        }
+
+        /* ===== СЛЕД МЫШИ ===== */
+        .trail-dot {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background-color: rgba(250, 243, 224, 0.4);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 6;
+            box-shadow: 0 0 4px rgba(250, 243, 224, 0.4);
+        }
+
+        /* ===== ПАДАЮЩИЕ ЗВЁЗДЫ ===== */
+        .shooting-star {
+            position: absolute;
+            width: 70px;
+            height: 1.5px;
+            background: linear-gradient(90deg,
+                transparent 0%,
+                rgba(255, 243, 205, 0.9) 20%,
+                rgba(255, 235, 180, 0.7) 50%,
+                transparent 100%);
+            border-radius: 1px;
+            pointer-events: none;
+            z-index: 5;
+            transform: rotate(-40deg);
+            opacity: 0;
+        }
+
+        /* ===== ФЕЙЕРВЕРК ===== */
+        .firework {
+            position: absolute;
+            bottom: 20%;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0;
+            box-shadow: 0 0 5px currentColor;
+        }
+
+        /* ===== МОДАЛЬНЫЕ ОКНА — крафтовая бумага ===== */
+        .modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.92);
+            background: linear-gradient(180deg, 
+                #1a1c3b 0%, 
+                #1e2348 15%,
+                #1b2240 30%, 
+                #181e3a 50%, 
+                #141b33 70%, 
+                #101629 85%,
+                #0d1222 100%);
+            border-radius: 8px 16px 8px 16px;
+            padding: 45px 35px;
+            max-width: 540px;
+            width: 90%;
+            z-index: 1000;
+            text-align: center;
+            opacity: 0.95;
+            visibility: hidden;
+            transition: all 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+            box-shadow: 
+                0 20px 60px rgba(8, 10, 22, 0.8),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.3),
+                inset 0 0 40px rgba(180, 160, 120, 0.15);
+            color: #302112;
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .modal-content h2 {
+            font-family: 'Marck Script', cursive;
+            font-weight: 400;
+            font-size: 2.4em;
+            margin-bottom: 25px;
+            color: #FFFACD;
+            letter-spacing: 0.5px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            line-height: 1.3;
+        }
+
+        .modal-content p {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 400;
+            font-size: 1.35em;
+            line-height: 1.8;
+            color: 	#FFFACD;
+            margin-bottom: 20px;
+        }
+
+        .instruction-text {
+            font-family: 'Caveat', cursive !important;
+            font-size: 1.2em !important;
+            color: #6b5e4a !important;
+            margin-top: 20px;
+        }
+
+        /* Кнопка закрытия */
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 18px;
+            background: none;
+            border: none;
+            color: #8a7d65;
+            font-size: 26px;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            font-family: serif;
+        }
+
+        .close-btn:hover {
+            color: #4a3f2f;
+            background: rgba(0,0,0,0.05);
+            transform: rotate(90deg);
+        }
+
+        /* Поле ввода */
+        #wishInput {
+            width: 100%;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.5);
+            border: 1.5px solid #c4b99a;
+            border-radius: 8px;
+            padding: 18px;
+            font-family: 'Caveat', cursive;
+            font-size: 1.3em;
+            color: #3a3222;
+            resize: none;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        #wishInput:focus {
+            outline: none;
+            border: 1.5px solid #8a7d65;
+            box-shadow: 0 0 15px rgba(100, 80, 50, 0.15);
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        #wishInput::placeholder {
+            color: #b0a590;
+        }
+
+        /* Кнопки */
+        .btn {
+            background: linear-gradient(135deg, #8b7a5e 0%, #6b5d46 100%);
+            color: #faf6ec;
+            border: none;
+            padding: 14px 34px;
+            border-radius: 40px;
+            font-family: 'Caveat', cursive;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+            margin: 8px;
+            box-shadow: 0 6px 20px rgba(60, 45, 25, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(60, 45, 25, 0.4);
+            background: linear-gradient(135deg, #9a8968 0%, #7a6c53 100%);
+        }
+
+        /* Счётчик */
+        #counter {
+            position: fixed;
+            top: 22px;
+            right: 22px;
+            background: rgba(20, 18, 30, 0.75);
+            border: 1px solid rgba(200, 180, 140, 0.3);
+            border-radius: 12px;
+            padding: 12px 18px;
+            font-family: 'Caveat', cursive;
+            font-size: 1.05em;
+            color: #d4c9a8;
+            z-index: 100;
+            backdrop-filter: blur(8px);
+            min-width: 150px;
+            text-align: center;
+            opacity: 0;
+            animation: counterAppear 1s ease 3.5s forwards;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes counterAppear {
+            to { opacity: 1; }
+        }
+
+        #counter span {
+            color: #ffe9a7;
+            font-weight: 600;
+            font-size: 1.2em;
+            text-shadow: 0 0 8px rgba(255, 233, 167, 0.4);
+        }
+
+        /* Анимация улетающего желания */
+        .flying-wish {
+            position: absolute;
+            pointer-events: none;
+            z-index: 999;
+            font-family: 'Caveat', cursive;
+            font-size: 1.35em;
+            color: #ffe9a7;
+            text-shadow: 
+                0 0 8px rgba(255, 233, 167, 0.8),
+                0 0 16px rgba(255, 220, 130, 0.4);
+            white-space: nowrap;
+            opacity: 1;
+        }
+
+        /* Футер */
+        footer {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Caveat', cursive;
+            font-size: 0.95em;
+            color: rgba(200, 180, 140, 0.45);
+            z-index: 10;
+            text-align: center;
+            width: 100%;
+            pointer-events: none;
+            opacity: 0;
+            animation: footerAppear 2s ease 4s forwards;
+            text-shadow: 0 0 5px rgba(200, 180, 140, 0.2);
+        }
+
+        @keyframes footerAppear {
+            to { opacity: 1; }
+        }
+        
+        /* Адаптив для телефонов */
+        @media (max-width: 600px) {
+            #splashText {
+                font-size: 2em;
+            }
+            .modal {
+                padding: 30px 22px;
+            }
+            .modal-content h2 {
+                font-size: 1.9em;
+            }
+            .modal-content p {
+                font-size: 1.15em;
+            }
+            #counter {
+                top: 12px;
+                right: 8px;
+                font-size: 0.85em;
+                padding: 10px 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Начальная заставка — ИМЯ БУДЕТ ЗАГРУЖЕНО ИЗ data.json -->
+    <div id="splashScreen">
+        <div id="splashText"></div>
+    </div>
+    
+    <!-- Главный контейнер -->
+    <div id="skyContainer">
+        <div id="backgroundStars"></div>
+        <div id="mainStars"></div>
+        
+        <!-- Горы -->
+        <div class="mountains">
+            <div class="mountain-layer" id="mountains-back"></div>
+            <div class="mountain-layer" id="mountains-mid"></div>
+            <div class="mountain-layer" id="mountains-front"></div>
+        </div>
+        
+        <!-- Светлячок -->
+        <div id="secretGlow" title="Нажми на меня"></div>
+        
+        <!-- Луна -->
+        <div id="moon" title="Загадать желание"></div>
+        <div id="moonLabel">Загадать желание</div>
+        
+        <!-- Счётчик -->
+        <div id="counter">Найдено звёзд: <span id="foundCount">0</span> / 12</div>
+    </div>
+    
+    <!-- Окно инструкции -->
+    <div id="instructionModal" class="modal">
+        <button class="close-btn" id="closeInstruction">&times;</button>
+        <div class="modal-content">
+            <h2>Добро пожаловать под звёздное небо</h2>
+            <p>Перед тобой — 12 звёзд. Каждая хранит небольшое пожелание.</p>
+            <p>В центре — Луна. Она поможет отправить твоё желание к звёздам.</p>
+            <p>Когда найдёшь все звёзды и загадаешь своё — откроется главное послание этого дня.</p>
+            <p class="instruction-text">Просто нажимай на звёзды и следуй за светом.</p>
+            <button class="btn" id="startBtn">Начать</button>
+        </div>
+    </div>
+    
+    <!-- Окно пожелания от звезды -->
+    <div id="wishModal" class="modal">
+        <button class="close-btn" id="closeWish">&times;</button>
+        <div class="modal-content"><p id="wishTextContent"></p></div>
+    </div>
+    
+    <!-- Окно "Загадать желание" -->
+    <div id="makeWishModal" class="modal">
+        <button class="close-btn" id="closeMakeWish">&times;</button>
+        <div class="modal-content">
+            <h2>Отправь желание к звёздам</h2>
+            <p>Напиши своё желание — оно улетит в ночное небо и станет частью этой звёздной карты.</p>
+            <textarea id="wishInput" placeholder="Пусть здесь будет самое сокровенное..."></textarea>
+            <button class="btn" id="sendWishBtn">Отправить к звёздам</button>
+            <p style="font-size: 1em; color: #6b5e4a; margin-top: 18px;">*Текст нигде не сохраняется — только улетает в небо.</p>
+        </div>
+    </div>
+    
+    <!-- Финальное поздравление — ТЕКСТ БУДЕТ ЗАГРУЖЕН ИЗ data.json -->
+    <div id="finalModal" class="modal">
+        <div class="modal-content">
+            <h2 id="finalTitle"></h2>
+            <div id="finalText"></div>
+            <p id="finalSignature" style="text-align: right; margin-top: 30px; font-style: italic; color: #6b5e4a;"></p>
+        </div>
+    </div>
+    
+    <!-- Окно светлячка -->
+    <div id="glowModal" class="modal">
+        <button class="close-btn" id="closeGlow">&times;</button>
+        <div class="modal-content">
+            <h2 style="font-size: 3em; margin-bottom: 5px;">✨</h2>
+            <p id="glowMessage" style="font-size: 1.4em; color: #4a3f2f;"></p>
+        </div>
+    </div>
+    
+    <footer id="footerText"></footer>
+
+    <script>
+        // ==================== ЗАГРУЗКА ДАННЫХ ИЗ data.json ====================
+        // ВСЁ ЧТО ТЫ МЕНЯЕШЬ — В ФАЙЛЕ data.json
+        // Не трогай ничего в этом скрипте!
+        
+        let WISH_TEXTS = [];
+        let TOTAL_STARS = 12;
+        
+        fetch('./data.json')
+            .then(response => response.json())
+            .then(data => {
+                // Заполняем все тексты из data.json
+                document.getElementById('splashText').textContent = data.splashText;
+                document.getElementById('moonLabel').textContent = data.moonLabel;
+                document.getElementById('finalTitle').textContent = data.finalTitle;
+                document.getElementById('finalText').innerHTML = data.finalText;
+                document.getElementById('finalSignature').textContent = data.finalSignature;
+                document.getElementById('footerText').textContent = data.footerText;
+                document.getElementById('glowMessage').textContent = data.glowMessage;
+                document.getElementById('wishInput').placeholder = data.wishPlaceholder;
+                
+                WISH_TEXTS = data.wishes;
+                TOTAL_STARS = WISH_TEXTS.length;
+                document.getElementById('foundCount').textContent = '0';
+                document.getElementById('foundCount').nextSibling.textContent = ` / ${TOTAL_STARS}`;
+                
+                // Запускаем сайт
+                init();
+            })
+            .catch(error => {
+                console.error('Ошибка загрузки data.json:', error);
+                // Если файл не загрузился — показываем заглушку
+                document.getElementById('splashText').textContent = 'Сегодня особенный день...';
+                WISH_TEXTS = ['Загрузка...'];
+                init();
+            });
+        
+        const FIREWORK_COLORS = ['#FFE9A7', '#F5EEDC', '#FFD700', '#FFF8DC', '#FAF3E0'];
+        
+        // ==================== СОСТОЯНИЕ ====================
+        let foundStars = new Set();
+        let userWishMade = false;
+        
+        // ==================== ЗАПУСК ====================
+        function init() {
+            console.log('🚀 Сайт запущен');
+            
+            const splashScreen = document.getElementById('splashScreen');
+            const instructionModal = document.getElementById('instructionModal');
+            
+            setTimeout(() => {
+                splashScreen.style.opacity = '0';
+                
+                setTimeout(() => {
+                    splashScreen.style.display = 'none';
+                    instructionModal.classList.add('active');
+                }, 2000);
+            }, 3000);
+            
+            createBackgroundStars();
+            createMainStars();
+            setupEventListeners();
+            initTrail();
+            startShootingStars();
+        }
+        
+        // ==================== СОЗДАНИЕ ЗВЁЗД ====================
+        function createBackgroundStars() {
+            const container = document.getElementById('backgroundStars');
+            for (let i = 0; i < 150; i++) {
+                const star = document.createElement('div');
+                star.className = 'bg-star';
+                const size = Math.random() * 2.2 + 0.7;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 85}%`;
+                star.style.opacity = Math.random() * 0.5 + 0.3;
+                container.appendChild(star);
+            }
+        }
+        
+        function createMainStars() {
+            const container = document.getElementById('mainStars');
+            container.innerHTML = '';
+            const positions = [];
+            
+            for (let i = 0; i < TOTAL_STARS; i++) {
+                let x = Math.random() * 40 + 10;
+                let y = Math.random() * 20 + 10;
+                
+                for (let attempt = 0; attempt < 30; attempt++) {
+                    let tooClose = false;
+                    for (const pos of positions) {
+                        const dx = x - pos.x;
+                        const dy = y - pos.y;
+                        if (Math.sqrt(dx*dx + dy*dy) < 12) {
+                            tooClose = true;
+                            break;
+                        }
+                    }
+                    if (!tooClose) break;
+                    x = Math.random() * 80 + 10;
+                    y = Math.random() * 60 + 10;
+                }
+                
+                positions.push({ x, y });
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.dataset.index = i;
+                
+                let size = 14;
+                if (i % 4 === 0) size = 18;
+                if (i % 5 === 0) size = 10;
+                
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${x}%`;
+                star.style.top = `${y}%`;
+                star.style.animationDelay = `${Math.random() * 2}s`;
+                
+                // Каждая 4-я звезда — тёплый акцент
+                if (i % 4 === 0) {
+                    star.classList.add('accent-warm');
+                }
+                
+                star.addEventListener('click', () => showWish(i));
+                container.appendChild(star);
+            }
+        }
+        
+        // ==================== ОСНОВНЫЕ ФУНКЦИИ ====================
+        function showWish(starIndex) {
+            foundStars.add(starIndex);
+            updateCounter();
+            document.getElementById('wishTextContent').textContent = WISH_TEXTS[starIndex];
+            document.getElementById('wishModal').classList.add('active');
+            checkForFinal();
+        }
+        
+        function sendUserWish() {
+            const wishInput = document.getElementById('wishInput');
+            const text = wishInput.value.trim();
+            
+            if (!text) {
+                wishInput.style.borderColor = '#c47a7a';
+                wishInput.focus();
+                setTimeout(() => { wishInput.style.borderColor = '#c4b99a'; }, 1500);
+                return;
+            }
+            
+            if (text.length > 500) {
+                alert('Слишком длинное желание. Максимум 500 символов.');
+                return;
+            }
+            
+            createFlyingWishAnimation(text);
+            userWishMade = true;
+            wishInput.value = '';
+            document.getElementById('makeWishModal').classList.remove('active');
+            checkForFinal();
+        }
+        
+        function createFlyingWishAnimation(text) {
+            const flyingText = document.createElement('div');
+            flyingText.className = 'flying-wish';
+            flyingText.textContent = text.length > 60 ? text.substring(0, 57) + '...' : text;
+            flyingText.style.left = '50%';
+            flyingText.style.top = '50%';
+            flyingText.style.transform = 'translate(-50%, -50%)';
+            document.body.appendChild(flyingText);
+            
+            const targetX = Math.random() * 75 + 12.5;
+            const targetY = Math.random() * 35 + 10;
+            const duration = 2000;
+            const startTime = Date.now();
+            
+            function animate() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                if (progress < 1) {
+                    const x = 50 + (targetX - 50) * progress;
+                    const y = 50 + (targetY - 50) * progress;
+                    const scale = 1 - progress * 0.5;
+                    const opacity = 1 - progress;
+                    
+                    flyingText.style.left = `${x}%`;
+                    flyingText.style.top = `${y}%`;
+                    flyingText.style.transform = `translate(-50%, -50%) scale(${scale})`;
+                    flyingText.style.opacity = opacity;
+                    
+                    requestAnimationFrame(animate);
+                } else {
+                    flyingText.remove();
+                }
+            }
+            
+            animate();
+        }
+        
+        function updateCounter() {
+            const foundSpan = document.getElementById('foundCount');
+            foundSpan.textContent = foundStars.size;
+            const counter = document.getElementById('counter');
+            if (foundStars.size === TOTAL_STARS) {
+                counter.style.color = '#ffe9a7';
+                counter.style.borderColor = 'rgba(255, 233, 167, 0.5)';
+                counter.style.boxShadow = '0 0 18px rgba(255, 233, 167, 0.3)';
+            }
+        }
+        
+        function checkForFinal() {
+            if (foundStars.size === TOTAL_STARS && userWishMade) {
+                closeAllModals();
+                setTimeout(() => {
+                    document.getElementById('finalModal').classList.add('active');
+                    setTimeout(startFireworks, 1200);
+                }, 1000);
+            }
+        }
+        
+        function closeAllModals() {
+            ['instructionModal', 'wishModal', 'makeWishModal', 'glowModal'].forEach(id => {
+                document.getElementById(id).classList.remove('active');
+            });
+        }
+        
+        // ==================== АНИМАЦИИ ====================
+        function initTrail() {
+            let lastX = 0, lastY = 0;
+            document.addEventListener('mousemove', (e) => {
+                const dx = e.clientX - lastX;
+                const dy = e.clientY - lastY;
+                if (Math.sqrt(dx*dx + dy*dy) > 12) {
+                    createTrailDot(e.clientX, e.clientY);
+                    lastX = e.clientX;
+                    lastY = e.clientY;
+                }
+            });
+            // Поддержка тач-экранов
+            document.addEventListener('touchmove', (e) => {
+                const touch = e.touches[0];
+                createTrailDot(touch.clientX, touch.clientY);
+            });
+        }
+        
+        function createTrailDot(x, y) {
+            const dot = document.createElement('div');
+            dot.className = 'trail-dot';
+            dot.style.left = `${x}px`;
+            dot.style.top = `${y}px`;
+            dot.style.opacity = '0.3';
+            document.body.appendChild(dot);
+            setTimeout(() => dot.remove(), 800);
+        }
+        
+        function startShootingStars() {
+            function createShootingStar() {
+                const star = document.createElement('div');
+                star.className = 'shooting-star';
+                star.style.left = `${Math.random() * 120 + 100}%`;
+                star.style.top = `${Math.random() * 35}%`;
+                document.getElementById('skyContainer').appendChild(star);
+                
+                setTimeout(() => {
+                    star.style.transition = 'all 2s linear';
+                    star.style.left = '-100%';
+                    star.style.opacity = '1';
+                    setTimeout(() => star.remove(), 2200);
+                }, 100);
+            }
+            
+            setTimeout(() => {
+                createShootingStar();
+                setInterval(createShootingStar, 25000 + Math.random() * 35000);
+            }, 6000);
+        }
+        
+        function startFireworks() {
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => createFirework(), i * 400 + Math.random() * 300);
+            }
+        }
+        
+        function createFirework() {
+            const firework = document.createElement('div');
+            firework.className = 'firework';
+            firework.style.left = `${Math.random() * 80 + 10}%`;
+            firework.style.bottom = `${18 + Math.random() * 15}%`;
+            const color = FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)];
+            firework.style.backgroundColor = color;
+            firework.style.color = color;
+            document.getElementById('skyContainer').appendChild(firework);
+            
+            setTimeout(() => {
+                firework.style.transition = 'all 0.5s ease';
+                firework.style.opacity = '1';
+                firework.style.transform = 'scale(3.5)';
+                setTimeout(() => {
+                    firework.style.opacity = '0';
+                    firework.style.transform = 'scale(0.5)';
+                    setTimeout(() => firework.remove(), 500);
+                }, 300);
+            }, 100);
+        }
+        
+        // ==================== ОБРАБОТЧИКИ СОБЫТИЙ ====================
+        function setupEventListeners() {
+            document.getElementById('startBtn').addEventListener('click', () => {
+                document.getElementById('instructionModal').classList.remove('active');
+            });
+            
+            document.getElementById('closeInstruction').addEventListener('click', () => {
+                document.getElementById('instructionModal').classList.remove('active');
+            });
+            
+            document.getElementById('closeWish').addEventListener('click', () => {
+                document.getElementById('wishModal').classList.remove('active');
+            });
+            
+            document.getElementById('closeMakeWish').addEventListener('click', () => {
+                document.getElementById('makeWishModal').classList.remove('active');
+            });
+            
+            document.getElementById('closeGlow').addEventListener('click', () => {
+                document.getElementById('glowModal').classList.remove('active');
+            });
+            
+            document.getElementById('moon').addEventListener('click', () => {
+                document.getElementById('makeWishModal').classList.add('active');
+                document.getElementById('wishInput').focus();
+            });
+            
+            document.getElementById('secretGlow').addEventListener('click', () => {
+                document.getElementById('glowModal').classList.add('active');
+            });
+            
+            document.getElementById('sendWishBtn').addEventListener('click', sendUserWish);
+            
+            document.getElementById('wishInput').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendUserWish();
+                }
+            });
+            
+            // Клик вне модального окна — закрыть все
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.modal') && 
+                    !e.target.closest('.star') && 
+                    !e.target.closest('#moon') && 
+                    !e.target.closest('#secretGlow') &&
+                    !e.target.closest('#startBtn')) {
+                    closeAllModals();
+                }
+            });
+        }
+        
+        // ==================== ЗАЩИТА ОТ ПКМ ====================
+        document.addEventListener('contextmenu', (e) => e.preventDefault());
+    </script>
+</body>
+</html>
